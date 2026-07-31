@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace</title>
+  <link rel="stylesheet" href="stylesheets/protected.css">
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="/protected/protected.html" aria-label="Northstar home">
+        <span class="brand-mark">N</span><span>Northstar</span>
+      </a>
+      <nav>
+        <a class="nav-link active" href="#overview"><span>⌂</span> Overview</a>
+        <a class="nav-link" href="#activity"><span>◷</span> Activity</a>
+        <a class="nav-link" href="#profile"><span>◎</span> Profile</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="nav-link" href="#help"><span>?</span> Help center</a>
+        <a class="sign-out" href="/logout">Sign out <span>→</span></a>
+      </div>
+    </aside>
+
+    <section class="content" id="overview">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h1>Good to see you, <span id="firstName">there</span>.</h1>
+        </div>
+        <div class="account-chip" id="profile">
+          <span class="avatar" id="avatar">?</span>
+          <span><strong id="userName">Loading…</strong><small id="userEmail">Authenticated member</small></span>
+        </div>
+      </header>
+
+      <section class="hero-card">
+        <div>
+          <span class="pill">ACCOUNT ACTIVE</span>
+          <h2>You’re all set to get started.</h2>
+          <p>Your secure Northstar workspace is ready. Pick up where you left off or begin something new.</p>
+          <button class="primary-button" type="button" onclick="showMessage()">Create a project <span>→</span></button>
+          <p class="notice" id="notice" role="status"></p>
+        </div>
+        <div class="orbital-art" aria-hidden="true"><i></i><b></b><em></em></div>
+      </section>
+
+      <section class="section-heading" id="activity">
+        <div><p class="eyebrow">AT A GLANCE</p><h2>Your workspace</h2></div>
+        <button class="text-button" type="button" onclick="showMessage()">View all activity →</button>
+      </section>
+      <section class="stats" aria-label="Workspace summary">
+        <article class="stat-card"><span class="stat-icon violet">✦</span><p>Projects</p><strong>0</strong><small>Start your first project</small></article>
+        <article class="stat-card"><span class="stat-icon coral">◌</span><p>Tasks due</p><strong>0</strong><small>Nothing needs attention</small></article>
+        <article class="stat-card"><span class="stat-icon mint">✓</span><p>Completed</p><strong>0</strong><small>Your progress appears here</small></article>
+      </section>
+
+      <section class="activity-card">
+        <div class="empty-icon">✦</div>
+        <div><h2>Make this workspace yours</h2><p>Invite your team, create a project, or explore the tools available to you.</p></div>
+        <button class="secondary-button" type="button" onclick="showMessage()">Explore tools</button>
+      </section>
+      <details class="identity-details">
+        <summary>View secure session details</summary>
+        <pre id="idTokenPayload">Loading identity details…</pre>
+      </details>
+    </section>
+  </main>
+  <script>
+    function showMessage() { document.getElementById('notice').textContent = 'This demo action is ready for your application logic.'; }
+    fetch('/protected/api/idPayload').then(function (response) {
+      if (!response.ok) throw new Error('Unable to load profile');
+      return response.json();
+    }).then(function (profile) {
+      var name = profile.name || profile.preferred_username || profile.email || 'there';
+      var first = name.split(/[\s@]/)[0];
+      document.getElementById('firstName').textContent = first;
+      document.getElementById('userName').textContent = name;
+      document.getElementById('userEmail').textContent = profile.email || 'Authenticated member';
+      document.getElementById('avatar').textContent = first.charAt(0).toUpperCase();
+      document.getElementById('idTokenPayload').textContent = JSON.stringify(profile, null, 2);
+    }).catch(function () {
+      document.getElementById('userName').textContent = 'Authenticated member';
+      document.getElementById('idTokenPayload').textContent = 'Session details are unavailable.';
+    });
+  </script>
+  <script>
+  window.watsonAssistantChatOptions = {
+    integrationID: "a51340b2-4612-4e37-9b33-c519e5bb5f9e", // The ID of this integration.
+    region: "https://integrations.au-syd.assistant.watson.appdomain.cloud", // The region your integration is hosted in.
+    serviceInstanceID: "4808f456-7848-40c1-99e9-b3ed2018ce96", // The ID of your service instance.
+    onLoad: async (instance) => { await instance.render(); }
+  };
+  setTimeout(function(){
+    const t=document.createElement('script');
+    t.src="https://web-chat.global.assistant.watson.appdomain.cloud/versions/" + (window.watsonAssistantChatOptions.clientVersion || 'latest') + "/WatsonAssistantChatEntry.js";
+    document.head.appendChild(t);
+  });
+</script>
+</body>
+</html>
